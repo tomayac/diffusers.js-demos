@@ -56,11 +56,6 @@ async function describeEnvironment() {
   } else {
     envItem(false, "No WebGPU adapter. After a GPU reset, Chrome withholds WebGPU until it restarts.");
   }
-  if (navigator.crossOriginStorage) {
-    envItem(true, "Cross-Origin Storage is available: weights another site already downloaded load without a download.");
-  } else {
-    envItem(false, "Cross-Origin Storage is not available (install the COS extension to share weights across sites).");
-  }
 }
 
 // ── Loading ─────────────────────────────────────────────────────────────────
