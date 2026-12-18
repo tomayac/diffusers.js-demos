@@ -1,0 +1,136 @@
+/* SPDX-FileCopyrightText: 2026 Thomas Steiner
+ * SPDX-License-Identifier: Apache-2.0 */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f5f2, #15151a);
+  --card: light-dark(#ffffff, #1f1f26);
+  --ink: light-dark(#1d1b20, #ecebf0);
+  --muted: light-dark(#6b6873, #9c99a6);
+  --line: light-dark(#e4e1dc, #33333d);
+  --accent: light-dark(#d9480f, #ff8a4c);
+  --accent-ink: light-dark(#fff, #1a0d05);
+  --ok: light-dark(#2b8a3e, #69db7c);
+  --warn: light-dark(#b35c00, #ffc078);
+  --error: light-dark(#c92a2a, #ff8787);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+header, main, footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+header { padding-top: 2.5rem; }
+h1 { margin: 0; font-size: 2.2rem; letter-spacing: -0.02em; }
+h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.lede { color: var(--muted); margin-top: 0.25rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+label { display: block; font-weight: 600; font-size: 0.9rem; margin: 0.9rem 0 0.3rem; }
+label.check { font-weight: 400; display: flex; gap: 0.5rem; align-items: center; }
+.hint { color: var(--muted); font-weight: 400; font-size: 0.85rem; margin: 0; }
+
+textarea, input, select, button {
+  font: inherit;
+  color: inherit;
+}
+
+textarea, input[type="number"], select {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+textarea { resize: vertical; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0 1rem;
+}
+.grid label { font-weight: 600; }
+.grid output { font-weight: 400; color: var(--muted); }
+
+.row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+.row.tight { margin: 0; gap: 0.4rem; flex-wrap: nowrap; }
+.row.spread { justify-content: space-between; margin-top: 0; }
+
+button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+#dice { padding: 0.45rem 0.6rem; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+.chip { padding: 0.2rem 0.7rem; font-size: 0.85rem; }
+
+#status { color: var(--muted); }
+#status.error { color: var(--error); }
+
+progress { width: 100%; height: 8px; accent-color: var(--accent); }
+#gen-progress { margin-top: 0.75rem; }
+
+.env { list-style: none; padding: 0; margin: 0.75rem 0 0; font-size: 0.85rem; }
+.env li::before { content: "● "; }
+.env li.ok::before { color: var(--ok); }
+.env li.warn::before { color: var(--warn); }
+
+.progress-list { margin-top: 1rem; display: grid; gap: 0.4rem; }
+.progress-row {
+  display: grid;
+  grid-template-columns: 9rem 1fr 11rem;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+.progress-row .name { font-family: ui-monospace, monospace; }
+.progress-row .label { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.progress-row.done .label { color: var(--ok); }
+
+.songs { padding: 0; margin: 0; list-style: none; display: grid; gap: 1rem; }
+.song { border-top: 1px solid var(--line); padding-top: 1rem; }
+.song:first-child { border-top: 0; padding-top: 0; }
+.song-title { font-weight: 600; }
+.song audio { width: 100%; margin-top: 0.5rem; }
+.song .row { margin-top: 0.5rem; }
+.song a { color: var(--accent); }
+
+footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 2rem; }
+footer a { color: inherit; }
+
+.gallery { padding: 0; margin: 0; list-style: none; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.gallery li { display: grid; gap: 0.4rem; align-content: start; }
+.gallery img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.gallery .row { margin-top: 0; font-size: 0.85rem; }
+.gallery a { color: var(--accent); }
+.gallery .song-title { font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Thomas Steiner
+     SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write a style and some lyrics, and ACE-Step 1.5 turns them into a song, entirely in your browser on WebGPU.">
+  <title>Song Sketch — Diffusers.js music demo</title>
+  <link rel="stylesheet" href="../style.css">
+  <!-- Loads the published library and its dependencies from jsDelivr. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@huggingface/diffusers": "https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2/index.js",
+        "@huggingface/kernels": "https://cdn.jsdelivr.net/npm/@huggingface/kernels@0.0.1-preview.5/index.js",
+        "@huggingface/jinja": "https://cdn.jsdelivr.net/npm/@huggingface/jinja@0.5.13/dist/index.js",
+        "@huggingface/tokenizers": "https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0/dist/tokenizers.mjs"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Song Sketch</h1>
+    <p class="lede">Write a style and some lyrics, and ACE-Step 1.5 turns them into a song, entirely in your browser on WebGPU.</p>
+  </header>
+
+  <main>
+    <section class="card" id="model-card">
+      <div class="row spread">
+        <div>
+          <h2>1. Load the model</h2>
+          <p class="hint">ACE-Step 1.5 XL Turbo, about 10.8 GB. Downloaded once, then cached by the browser.</p>
+        </div>
+        <button id="load" class="primary">Load model</button>
+      </div>
+      <label class="check"><input type="checkbox" id="offload"> Low GPU memory (load on CPU, offload each stage after use; slower)</label>
+      <ul id="env" class="env"></ul>
+      <div id="load-progress" class="progress-list" hidden></div>
+    </section>
+
+    <section class="card" id="song-card">
+      <h2>2. Describe the song</h2>
+      <form id="song-form">
+        <label for="prompt">Style</label>
+        <div class="presets" id="presets"></div>
+        <textarea id="prompt" rows="2" required>Intimate indie folk ballad, fingerpicked acoustic guitar, warm male vocals, gentle waltz feel</textarea>
+
+        <label for="lyrics">Lyrics <span class="hint">— use [Verse], [Chorus], [Bridge] tags; leave empty for an instrumental</span></label>
+        <textarea id="lyrics" rows="9">[Verse]
+The kettle hums a quiet tune
+Your coat still hangs beside the door
+
+[Chorus]
+So leave the porch light on for me</textarea>
+
+        <div class="grid">
+          <label>Duration <output id="duration-out">30 s</output>
+            <input type="range" id="duration" min="10" max="120" step="5" value="30">
+          </label>
+          <label>BPM
+            <input type="number" id="bpm" min="40" max="220" value="76">
+          </label>
+          <label>Key
+            <select id="keyscale"></select>
+          </label>
+          <label>Time signature
+            <select id="timesignature">
+              <option value="4">4/4</option>
+              <option value="3" selected>3/4</option>
+              <option value="6">6/8</option>
+              <option value="2">2/4</option>
+            </select>
+          </label>
+          <label>Language
+            <select id="vocal_language">
+              <option value="en">English</option>
+              <option value="de">German</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="zh">Chinese</option>
+            </select>
+          </label>
+          <label>Steps
+            <input type="number" id="steps" min="1" max="50" value="8">
+          </label>
+          <label>Seed
+            <span class="row tight">
+              <input type="number" id="seed" min="0" value="0">
+              <button type="button" id="dice" title="Random seed" aria-label="Random seed">🎲</button>
+            </span>
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="generate" class="primary" type="submit" disabled>Generate song</button>
+          <button id="cancel" type="button" hidden>Cancel</button>
+          <span id="status" role="status"></span>
+        </div>
+        <progress id="gen-progress" max="1" value="0" hidden></progress>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>3. Listen</h2>
+      <p id="empty" class="hint">Your songs appear here.</p>
+      <ol id="songs" class="songs" reversed></ol>
+    </section>
+  </main>
+
+  <footer>
+    Built with <a href="https://github.com/huggingface/diffusers.js">Diffusers.js</a>.
+    Model: <a href="https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers">ACE-Step 1.5 XL Turbo</a> (MIT).
+  </footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Thomas Steiner
+     SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Upscale a picture 2× or 4×, or clean it up at its own size, with Kandinsky ImageSR 2.0 from a GGUF file, entirely in your browser on WebGPU.">
+  <title>Sharpen — Diffusers.js GGUF upscaler demo</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="upscale.css">
+  <!-- Loads the published library and its dependencies from jsDelivr. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@huggingface/diffusers": "https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2/index.js",
+        "@huggingface/kernels": "https://cdn.jsdelivr.net/npm/@huggingface/kernels@0.0.1-preview.5/index.js",
+        "@huggingface/jinja": "https://cdn.jsdelivr.net/npm/@huggingface/jinja@0.5.13/dist/index.js",
+        "@huggingface/tokenizers": "https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0/dist/tokenizers.mjs"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Sharpen</h1>
+    <p class="lede">Upscale a picture 2× or 4×, or clean it up at its own size, with Kandinsky ImageSR 2.0 from a GGUF file, entirely in your browser on WebGPU.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row spread">
+        <div>
+          <h2>1. Load the model</h2>
+          <p class="hint">Kandinsky ImageSR 2.0, MIT. The denoiser is a single GGUF file; the autoencoder comes from the Diffusers snapshot.</p>
+        </div>
+        <button id="load" class="primary">Load model</button>
+      </div>
+      <label for="gguf">GGUF file</label>
+      <select id="gguf"></select>
+      <label class="check"><input type="checkbox" id="offload"> Low GPU memory (load on CPU, offload each stage after use; slower)</label>
+      <ul id="env" class="env"></ul>
+      <div id="load-progress" class="progress-list" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Pick a picture</h2>
+      <label id="drop" class="drop" for="file">
+        <input type="file" id="file" accept="image/*">
+        <span>Drop a picture here, paste one, or click to choose a file.</span>
+        <span class="hint">Small pictures upscale fastest: 512×512 at 4× makes 2048×2048.</span>
+      </label>
+      <form id="upscale-form">
+        <div class="grid">
+          <label>Factor
+            <select id="factor">
+              <option value="1">1× (clean up)</option>
+              <option value="2">2×</option>
+              <option value="4" selected>4×</option>
+            </select>
+          </label>
+          <label>Creativity <output id="creativity-out">4</output>
+            <input type="range" id="creativity" min="0" max="8" step="1" value="4">
+          </label>
+          <label>Input size
+            <output id="input-size" class="plain">none yet</output>
+          </label>
+        </div>
+        <p class="hint">Lower creativity keeps fine text and details; higher levels invent more texture.</p>
+        <div class="row">
+          <button id="run" class="primary" type="submit" disabled>Upscale</button>
+          <button id="cancel" type="button" hidden>Cancel</button>
+          <span id="status" role="status"></span>
+        </div>
+        <progress id="run-progress" max="1" value="0" hidden></progress>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>3. Compare</h2>
+      <p id="empty" class="hint">Drag the handle to compare the original (left) with the upscaled picture (right).</p>
+      <div id="compare" class="compare" hidden>
+        <img id="after" alt="Upscaled picture">
+        <img id="before" alt="Original picture, stretched to the same size">
+        <input type="range" id="split" min="0" max="100" value="50" aria-label="Comparison position">
+      </div>
+      <div id="result-actions" class="row" hidden>
+        <a id="download" download="upscaled.png">Download PNG</a>
+        <span id="result-meta" class="hint"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Built with <a href="https://github.com/huggingface/diffusers.js">Diffusers.js</a>.
+    Model: <a href="https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-GGUF">Kandinsky ImageSR 2.0 GGUF</a> (MIT).
+  </footer>
+</body>
+</html>

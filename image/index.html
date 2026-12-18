@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Thomas Steiner
+     SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Describe a picture, and Bonsai Image paints it entirely in your browser on WebGPU.">
+  <title>Picture Sketch — Diffusers.js image demo</title>
+  <link rel="stylesheet" href="../style.css">
+  <!-- Loads the published library and its dependencies from jsDelivr. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "@huggingface/diffusers": "https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.2/index.js",
+        "@huggingface/kernels": "https://cdn.jsdelivr.net/npm/@huggingface/kernels@0.0.1-preview.5/index.js",
+        "@huggingface/jinja": "https://cdn.jsdelivr.net/npm/@huggingface/jinja@0.5.13/dist/index.js",
+        "@huggingface/tokenizers": "https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0/dist/tokenizers.mjs"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Picture Sketch</h1>
+    <p class="lede">Describe a picture, and Bonsai Image paints it entirely in your browser on WebGPU.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="row spread">
+        <div>
+          <h2>1. Load the model</h2>
+          <p class="hint">Bonsai Image 4B, Apache 2.0. Downloaded once, then cached by the browser.</p>
+        </div>
+        <button id="load" class="primary">Load model</button>
+      </div>
+      <label for="model">Model</label>
+      <select id="model">
+        <option value="prism-ml/bonsai-image-ternary-4B-mlx-2bit" selected>Bonsai Image ternary (2-bit, 3.9 GB)</option>
+        <option value="prism-ml/bonsai-image-binary-4B-mlx-1bit">Bonsai Image binary (1-bit, smaller)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="offload"> Low GPU memory (load on CPU, offload each stage after use; slower)</label>
+      <ul id="env" class="env"></ul>
+      <div id="load-progress" class="progress-list" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Describe the picture</h2>
+      <form id="picture-form">
+        <label for="prompt">Prompt</label>
+        <div class="presets" id="presets"></div>
+        <textarea id="prompt" rows="3" required>An icy Bonsai tree, in a rainy forest with snowy mountains in the background, photo realistic</textarea>
+
+        <div class="grid">
+          <label>Size
+            <select id="size">
+              <option value="1024x1024" selected>Square 1024</option>
+              <option value="768x1024">Portrait 768×1024</option>
+              <option value="1024x768">Landscape 1024×768</option>
+              <option value="512x512">Quick 512</option>
+              <option value="256x256">Tiny 256</option>
+            </select>
+          </label>
+          <label>Steps
+            <input type="number" id="steps" min="1" max="12" value="4">
+          </label>
+          <label>Seed
+            <span class="row tight">
+              <input type="number" id="seed" min="0" value="0">
+              <button type="button" id="dice" title="Random seed" aria-label="Random seed">🎲</button>
+            </span>
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="generate" class="primary" type="submit" disabled>Generate picture</button>
+          <button id="cancel" type="button" hidden>Cancel</button>
+          <span id="status" role="status"></span>
+        </div>
+        <progress id="gen-progress" max="1" value="0" hidden></progress>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>3. Gallery</h2>
+      <p id="empty" class="hint">Your pictures appear here.</p>
+      <ol id="gallery" class="gallery"></ol>
+    </section>
+  </main>
+
+  <footer>
+    Built with <a href="https://github.com/huggingface/diffusers.js">Diffusers.js</a>.
+    Model: <a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-mlx-2bit">Bonsai Image</a> (Apache 2.0).
+  </footer>
+</body>
+</html>
